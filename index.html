@@ -645,6 +645,27 @@
   @media (max-width:640px){ #avatarPick{grid-template-columns:repeat(9,1fr);gap:4px} .seasonCorner{opacity:.72;font-size:38px} .seasonGarland{height:34px} }
   @media (prefers-reduced-motion:reduce){ #seasonFx .flake,#seasonFx .spark,#colorGlow.pulse{animation:none!important} }
 
+
+  /* visual-check fixes: decorations behind UI, compact menu */
+  #seasonFx { z-index:1; }
+  #stage { z-index:2; }
+  .seasonCorner { font-size:clamp(28px,5vmin,48px); opacity:.8; }
+  body.theme-christmas #table { background-image:radial-gradient(circle at 12% 22%,rgba(255,255,255,.75) 0 2px,transparent 3px),radial-gradient(circle at 28% 68%,rgba(255,255,255,.55) 0 2px,transparent 3px),radial-gradient(circle at 72% 18%,rgba(255,255,255,.65) 0 2px,transparent 3px),radial-gradient(circle at 86% 62%,rgba(255,255,255,.5) 0 2px,transparent 3px),radial-gradient(ellipse 62% 58% at 50% 46%,rgba(255,255,255,.18),rgba(255,255,255,0) 60%),radial-gradient(ellipse 100% 100% at 50% 50%,#177245 0%,#0d5230 55%,#06351e 100%); }
+  body.theme-newyear #table { background-image:radial-gradient(circle at 14% 20%,rgba(255,226,122,.9) 0 2px,transparent 3px),radial-gradient(circle at 30% 72%,rgba(255,255,255,.7) 0 2px,transparent 3px),radial-gradient(circle at 74% 16%,rgba(255,179,226,.8) 0 2px,transparent 3px),radial-gradient(circle at 88% 64%,rgba(155,231,255,.75) 0 2px,transparent 3px),radial-gradient(ellipse 62% 58% at 50% 46%,rgba(255,224,140,.18),rgba(255,255,255,0) 60%),radial-gradient(ellipse 100% 100% at 50% 50%,#27365f 0%,#17223f 55%,#090f22 100%); }
+  @media (max-height:1050px) {
+    #menuOverlay .panel { padding:10px 22px 12px; }
+    #menuFan { height:56px; } #menuFan .card { --cw:44px; margin-left:-15px; }
+    #menuTitle { font-size:38px; } #menuSub { font-size:13.5px; }
+    .oppIntro { margin-top:4px; } .oppIntro .avatarWrap { width:36px; height:36px; } .oppIntro .s { display:none; }
+    .profileBox { margin-top:6px; } #avatarPick { gap:4px; margin-top:5px; } #avatarPick button { font-size:17px; }
+    .multiNote { display:none; }
+    .optGroup { margin-top:6px; } .optGroup .lbl { margin-bottom:3px; }
+    .switchRow { padding-top:4px; padding-bottom:4px; } .switchRow .d { display:none; }
+    #audioStatus { display:block; }
+    #menuOverlay .bigBtn { margin-top:7px; padding:11px 34px; font-size:17px; }
+    #menuOverlay .credits { margin-top:5px; font-size:11px; }
+  }
+
 </style>
 </head>
 <body>
