@@ -610,7 +610,7 @@
   #colorGlow.pulse { animation:colorGlowPulse .8s ease-out; }
   @keyframes colorGlowPulse { 0%{transform:translate(-50%,-50%) scale(.94);opacity:1} 100%{transform:translate(-50%,-50%) scale(1);opacity:.82} }
   #seasonFx { position:fixed; inset:0; z-index:5; pointer-events:none; overflow:hidden; }
-  #seasonFx .flake,#seasonFx .spark { position:absolute; top:-8vh; animation:seasonFall linear infinite; will-change:transform; }
+  #seasonFx .flake,#seasonFx .spark { position:absolute; top:-8vh; animation:seasonFall linear infinite; } body.fx-paused #seasonFx * { animation-play-state:paused !important; }
   #seasonFx .spark { animation-name:seasonSpark; }
   @keyframes seasonFall { to { transform:translate3d(var(--drift,30px),112vh,0) rotate(340deg); } }
   @keyframes seasonSpark { 0%{transform:translateY(108vh) scale(.5);opacity:0} 12%{opacity:1} 100%{transform:translateY(-8vh) translateX(var(--drift,30px)) scale(1.15) rotate(260deg);opacity:0} }
@@ -908,9 +908,9 @@ function applyTheme(theme, rerender) {
   const title = document.getElementById("menuTitle"), sub = document.getElementById("menuSub");
   if (title) title.textContent = theme === "christmas" ? "🎄 UNO! 🎄" : theme === "newyear" ? "🥂 UNO! 🎆" : "UNO!";
   if (sub) sub.textContent = theme === "christmas"
-    ? "Karácsonyi UNO hóeséssel, csengőszóval és magyar bemondással — december 31. 00:00-ig."
+    ? "Karácsonyi UNO hóeséssel, halk karácsonyi dallammal és egységes magyar női bemondással — december 31. 00:00-ig."
     : theme === "newyear"
-    ? "Szilveszteri UNO pezsgővel, tűzijátékkal és magyar bemondással — január 1. 23:59:59-ig."
+    ? "Szilveszteri UNO pezsgővel, tűzijátékkal, halk ünnepi dallammal és egységes magyar női bemondással — január 1. 23:59:59-ig."
     : "Hivatalos szabályokkal, három ellenféllel, magyar bemondással.";
   const fx = document.getElementById("seasonFx");
   if (fx) {
@@ -923,7 +923,12 @@ function applyTheme(theme, rerender) {
       const left = document.createElement("div"); left.className = "seasonCorner left"; left.textContent = theme === "christmas" ? "🎄" : "🍾"; fx.appendChild(left);
       const right = document.createElement("div"); right.className = "seasonCorner right"; right.textContent = theme === "christmas" ? "🎁" : "🥂"; fx.appendChild(right);
       const chars = theme === "christmas" ? ["❄","❅","✻","•"] : ["✦","✧","★","•"];
-      for (let i = 0; i < 42; i++) {
+      const lowPower = window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+        (navigator.connection && navigator.connection.saveData) ||
+        (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 2) ||
+        (navigator.deviceMemory && navigator.deviceMemory <= 2);
+      const flakeCount = lowPower ? 0 : 16; /* few transform-only flakes; none on weak devices */
+      for (let i = 0; i < flakeCount; i++) {
         const el = document.createElement("span"); el.className = theme === "christmas" ? "flake" : "spark";
         el.textContent = chars[i % chars.length];
         el.style.left = (Math.random() * 100) + "vw";
@@ -935,8 +940,18 @@ function applyTheme(theme, rerender) {
         el.style.animationDelay = (-Math.random() * 14) + "s";
         fx.appendChild(el);
       }
+      if (flakeCount) { /* if the device struggles, remove flakes automatically */
+        let frames = 0; const t0 = performance.now();
+        const checkFps = now => {
+          frames++;
+          if (now - t0 < 2000) requestAnimationFrame(checkFps);
+          else if (frames < 70) fx.querySelectorAll(".flake,.spark").forEach(el => el.remove());
+        };
+        requestAnimationFrame(checkFps);
+      }
     }
   }
+  if (typeof AudioSys !== "undefined") AudioSys.updateMusic();
   if (rerender && typeof renderAll === "function" && typeof G !== "undefined" && G.players && G.players.length) renderAll();
 }
 function watchThemeBoundary() {
@@ -1073,6 +1088,7 @@ const AudioSys = {
     const unlock = () => this.unlock();
     for (const ev of ["pointerdown", "touchstart", "keydown"])
       document.addEventListener(ev, unlock, { capture: true, passive: true });
+    try { if ("speechSynthesis" in window) { window.speechSynthesis.getVoices(); window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices(); } } catch (e) {}
     this.updateStatus();
   },
   ensure() {
@@ -1236,6 +1252,18 @@ const AudioSys = {
     const now = Date.now();
     if (!opts.force && this.lastVoiceAt[name] && now - this.lastVoiceAt[name] < 2500) return;
     this.lastVoiceAt[name] = now;
+    /* Every announcement uses the same Hungarian female voice. */
+    const VOICE_TEXT = {
+      "keverem": "Keverem a paklit.", "kihagyas": "Kihagyás!", "iranyvaltas": "Irányváltás!",
+      "huzz-kettot": "Húzz kettőt!", "huzz-negyet": "Húzz négyet!",
+      "szinvalasztas": "Színválasztás!", "te-jossz": "Te jössz!",
+      "kor-nyertel": "A kört Te nyerted, gratulálok!",
+      "kor-vesztettel": "A kör véget ért.", "meccs-nyertel": "A teljes játékot Te nyerted, gratulálok!",
+      "szin-piros": "Piros!", "szin-sarga": "Sárga!", "szin-zold": "Zöld!", "szin-kek": "Kék!",
+      "uno-noi": "Únóó!", "uno-ferfi": "Únóó!"
+    };
+    if (VOICE_TEXT[name] && this.speakText(VOICE_TEXT[name], { priority: opts.priority, rate: opts.rate || 0.98 })) return;
+    if (name === "uno-ferfi") name = "uno-noi"; /* recorded fallback is female too */
     if (opts.priority) this.voiceQueue.length = 0;
     this.voiceQueue.push({ name, rate: opts.rate || 1 });
     this.pumpVoice();
@@ -1261,11 +1289,20 @@ const AudioSys = {
     try {
       if (!("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window)) return false;
       const u = new SpeechSynthesisUtterance(text);
-      u.lang = "hu-HU"; u.rate = opts.rate || 0.96; u.pitch = opts.pitch || 1.02;
+      u.lang = "hu-HU"; u.rate = opts.rate || 0.96; u.pitch = opts.pitch || 1.06;
       u.volume = Math.max(0, Math.min(1, this.volume));
       const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
-      const hu = voices.find(v => /^hu([-_]|$)/i.test(v.lang || "")) || voices.find(v => /hungarian|magyar/i.test(v.name || ""));
-      if (hu) u.voice = hu;
+      const scoreVoice = v => {
+        const name = (v.name || "").toLowerCase(), lang = (v.lang || "").toLowerCase();
+        let score = 0;
+        if (/^hu([-_]|$)/.test(lang)) score += 100;
+        if (/hungarian|magyar/.test(name)) score += 40;
+        if (/noémi|noemi|female|woman|női|noi|zira|katja|anna|eszter|réka|reka/.test(name)) score += 60;
+        if (/tamás|tamas|male|man|férfi|ferfi|david|péter|peter/.test(name)) score -= 80;
+        return score;
+      };
+      const hu = voices.slice().sort((a,b) => scoreVoice(b) - scoreVoice(a))[0];
+      if (hu && scoreVoice(hu) > 0) u.voice = hu;
       if (opts.priority) window.speechSynthesis.cancel();
       window.speechSynthesis.speak(u);
       return true;
@@ -1299,13 +1336,84 @@ const AudioSys = {
     const g = this.ctx.createGain(); g.gain.value = gain || 0.08;
     src.connect(f); f.connect(g); g.connect(this.master); src.start(t);
   },
+
+  musicTimer: null, musicStep: 0, musicNextAt: 0, musicTheme: null,
+  gliss(f1, f2, at, dur, gain, type) {
+    if (!this.ctx || this.ctx.state !== "running") return;
+    const t = this.ctx.currentTime + (at || 0);
+    const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+    o.type = type || "triangle"; o.frequency.setValueAtTime(f1, t);
+    o.frequency.exponentialRampToValueAtTime(Math.max(30, f2), t + dur);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(gain || 0.04, t + 0.03);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(this.master); o.start(t); o.stop(t + dur + 0.05);
+  },
+  updateMusic() {
+    const menu = document.getElementById("menuOverlay");
+    const inGame = typeof G !== "undefined" && G.started && !G.paused && (!menu || menu.hidden);
+    if (!this.soundOn || currentTheme === "original" || document.hidden || !inGame) { this.stopMusic(); return; }
+    this.ensure();
+    if (!this.ctx) return;
+    if (this.ctx.state !== "running") { this.ctx.resume().then(() => this.updateMusic()).catch(()=>{}); return; }
+    if (this.musicTimer && this.musicTheme === currentTheme) return;
+    this.stopMusic();
+    this.musicTheme = currentTheme; this.musicStep = 0;
+    this.musicNextAt = this.ctx.currentTime + 0.15;
+    const christmas = [
+      [659,1],[659,1],[659,2],[659,1],[659,1],[659,2],[659,1],[784,1],[523,1.5],[587,.5],[659,3],
+      [698,1],[698,1],[698,1.5],[698,.5],[659,1],[659,1],[659,.5],[659,.5],[587,1],[587,1],[659,1],[587,2],[784,2],
+      [659,1],[659,1],[659,2],[659,1],[659,1],[659,2],[659,1],[784,1],[523,1.5],[587,.5],[659,3],
+      [698,1],[698,1],[698,1.5],[698,.5],[659,1],[659,1],[784,1],[784,1],[698,1],[587,1],[523,4],[0,2]
+    ];
+    const newyear = [
+      [392,1],[523,1.5],[523,.5],[523,1],[659,1],[587,2],[523,1],[587,1.5],[587,.5],[659,1],[523,1],[440,2],[392,2],
+      [392,1],[523,1.5],[523,.5],[523,1],[659,1],[698,1.5],[659,.5],[587,1],[523,1],[587,1.5],[440,.5],[392,3],[0,1],
+      [659,1],[784,1],[880,1],[784,1],[659,1],[587,1],[523,2],[587,1],[659,1],[698,1],[659,1],[587,1],[523,3],[0,2]
+    ];
+    const melody = currentTheme === "christmas" ? christmas : newyear;
+    const beat = currentTheme === "christmas" ? 0.40 : 0.48;
+    const schedule = () => {
+      if (!this.musicTimer) return;
+      while (this.musicNextAt < this.ctx.currentTime + 0.65) {
+        const [freq, beats] = melody[this.musicStep % melody.length];
+        const delay = Math.max(0, this.musicNextAt - this.ctx.currentTime);
+        if (freq) {
+          /* very quiet music-box / glassy tone under the game */
+          this.tone(freq, delay, Math.min(1.15, beats * beat * 0.96), 0.020, "triangle");
+          this.tone(freq * 2, delay, Math.min(.7, beats * beat * .7), 0.006, "sine");
+          if (this.musicStep % 4 === 0) this.tone(freq / 2, delay, beat * 1.8, 0.010, "sine");
+          if (currentTheme === "christmas" && this.musicStep % 2 === 0) this.noiseBurst(delay, .05, .004, 6500);
+          if (currentTheme === "newyear" && this.musicStep % 8 === 7) this.tone(2093, delay, .35, .005, "sine");
+        }
+        this.musicNextAt += beats * beat;
+        this.musicStep++;
+      }
+    };
+    this.musicTimer = setInterval(schedule, 220);
+    schedule();
+  },
+  stopMusic() {
+    if (this.musicTimer) clearInterval(this.musicTimer);
+    this.musicTimer = null; this.musicTheme = null;
+  },
   themeSound(event) {
     if (!this.soundOn || currentTheme === "original") return;
     this.ensure();
     if (!this.ctx) return;
     const play = () => {
       if (currentTheme === "christmas") {
-        if (event === "place" || event === "draw" || event === "color") { this.tone(1568, 0, .18, .035, "triangle"); this.tone(2093, .055, .22, .028, "sine"); this.noiseBurst(0, .12, .018, 5200); }
+        if (event === "deal") { this.tone(1760 + Math.random()*500, 0, .14, .014, "sine"); }
+        else if (event === "shuffle") { for (let i=0;i<7;i++) this.noiseBurst(i*.09,.07,.016,6200); [1319,1568,1760].forEach((f,i)=>this.tone(f,i*.12,.25,.025,"triangle")); }
+        else if (event === "skip") { [1568,1175,880].forEach((f,i)=>this.tone(f,i*.11,.28,.045,"triangle")); this.noiseBurst(.22,.16,.02,5200); }
+        else if (event === "reverse") { this.gliss(880,1568,0,.28,.04,"triangle"); this.gliss(1568,880,.24,.28,.035,"triangle"); }
+        else if (event === "draw2") { this.tone(659,0,.35,.06,"triangle"); this.tone(523,.16,.42,.06,"triangle"); for(let i=0;i<4;i++) this.noiseBurst(.05+i*.08,.06,.014,6000); }
+        else if (event === "wild4" || event === "challenge") { [523,659,784,1047].forEach(f=>this.tone(f,0,.85,.035,"sine")); [1319,1568,2093,2637].forEach((f,i)=>this.tone(f,.08+i*.1,.4,.04,"triangle")); }
+        else if (event === "penalty") { this.tone(392,0,.5,.07,"triangle"); this.gliss(523,330,.12,.55,.045,"triangle"); this.noiseBurst(0,.2,.025,900); }
+        else if (event === "turn") { this.tone(1319,0,.22,.025,"sine"); this.tone(1568,.13,.3,.025,"sine"); }
+        else if (event === "button") { this.tone(2093,0,.22,.035,"sine"); this.noiseBurst(0,.07,.012,6500); }
+        else if (event === "lose") { [784,659,523,392].forEach((f,i)=>this.tone(f,i*.18,.45,.04,"triangle")); }
+        else if (event === "place" || event === "draw" || event === "color") { this.tone(1568, 0, .18, .035, "triangle"); this.tone(2093, .055, .22, .028, "sine"); this.noiseBurst(0, .12, .018, 5200); }
         else if (event === "uno") [1319,1568,2093].forEach((f,i)=>this.tone(f,i*.09,.32,.055,"triangle"));
         else if (event === "start" || event === "win") {
           /* Jingle Bells (public-domain melody), short motif */
@@ -1314,7 +1422,17 @@ const AudioSys = {
           for (let i=0;i<8;i++) this.noiseBurst(i*.16,.08,.012,6200);
         }
       } else if (currentTheme === "newyear") {
-        if (event === "place" || event === "draw" || event === "color") { this.tone(1175,0,.16,.03,"triangle"); this.tone(1760,.05,.2,.025,"sine"); }
+        if (event === "deal") { this.tone(2093 + Math.random()*600, 0, .16, .013, "sine"); }
+        else if (event === "shuffle") { this.noiseBurst(0,.7,.035,3400); [1175,1568,2093].forEach((f,i)=>this.tone(f,.08+i*.13,.3,.028,"sine")); }
+        else if (event === "skip") { this.gliss(880,440,0,.42,.055,"sawtooth"); this.noiseBurst(.3,.18,.03,1800); }
+        else if (event === "reverse") { this.gliss(523,1047,0,.3,.045,"sawtooth"); this.gliss(1047,523,.26,.3,.04,"sawtooth"); }
+        else if (event === "draw2") { this.noiseBurst(0,.2,.1,800); this.noiseBurst(.12,.55,.035,3600); this.tone(1568,.18,.3,.035,"sine"); }
+        else if (event === "wild4" || event === "challenge") { [0,.28,.56].forEach(t=>{ this.noiseBurst(t,.42,.06,2400); this.tone(2093,t,.45,.025,"sine"); }); this.gliss(659,1319,.1,.5,.04,"sawtooth"); }
+        else if (event === "penalty") { this.gliss(784,262,0,.65,.055,"sawtooth"); this.noiseBurst(.45,.25,.03,700); }
+        else if (event === "turn") { this.tone(1568,0,.16,.028,"sine"); this.tone(2093,.12,.28,.028,"sine"); }
+        else if (event === "button") { this.noiseBurst(0,.1,.045,1000); this.tone(2637,.03,.22,.025,"sine"); }
+        else if (event === "lose") { [880,698,587,440].forEach((f,i)=>this.tone(f,i*.17,.42,.038,"triangle")); }
+        else if (event === "place" || event === "draw" || event === "color") { this.tone(1175,0,.16,.03,"triangle"); this.tone(1760,.05,.2,.025,"sine"); }
         else if (event === "uno") { this.noiseBurst(0,.18,.09,900); [880,1175,1568,2093].forEach((f,i)=>this.tone(f,.05+i*.08,.3,.05,"triangle")); }
         else if (event === "start" || event === "win") {
           this.noiseBurst(0,.22,.13,750); /* champagne cork */
@@ -1339,7 +1457,7 @@ const AudioSys = {
     this.unlock();
     this.play("shuffle2", 0.95, 1);
     setTimeout(() => this.say("keverem", { force: true, priority: true }), 450);
-    setTimeout(() => this.sayUno(null), 700);
+    setTimeout(() => this.sayUno(null), 1900);
     this.updateStatus();
   }
 };
@@ -1651,6 +1769,7 @@ function confettiBurst() {
 "use strict";
 /* ---------- match / round flow ---------- */
 async function startMatch() {
+  setTimeout(() => AudioSys.updateMusic(), 350);
   G.players = newPlayers();
   G.round = 0; G.dealer = Math.floor(Math.random() * 4);
   G.started = true;
@@ -1679,7 +1798,7 @@ async function startRound() {
       const idx = nextIdx(G.dealer, s + 1);
       const card = G.deck.pop();
       G.players[idx].hand.push(card);
-      AudioSys.play("deal", 0.55);
+      AudioSys.play("deal", 0.55); AudioSys.themeSound("deal");
       const p = flyCard(card, idx === 0, drawRect(), playerAnchor(idx), 240);
       renderAll();
       await Promise.race([p, sleep(95)]);
@@ -1694,7 +1813,7 @@ async function startRound() {
   beginTurn();
 }
 async function shuffleAnimation() {
-  AudioSys.play("shuffle", 0.95, 1);
+  AudioSys.play("shuffle", 0.95, 1); AudioSys.themeSound("shuffle");
   const ds = $("drawStack");
   const el = ds.querySelector(".card");
   if (el) {
@@ -1777,7 +1896,7 @@ async function drawCards(idx, n, animate) {
     p.hand.push(card); drawn.push(card);
     if (p.hand.length > 1) { p.saidUno = false; if (idx === 0) { G.unoUncalledHuman = false; if (p.hand.length > 2) G.unoArmed = false; } }
     if (animate) {
-      AudioSys.play("draw", 0.7);
+      AudioSys.play("draw", 0.7); AudioSys.themeSound("draw");
       const f = flyCard(card, idx === 0, rectOf($("drawStack")), playerAnchor(idx), 330);
       renderAll();
       await Promise.race([f, sleep(n > 2 ? 170 : 240)]);
@@ -1812,7 +1931,7 @@ function beginTurn() {
       setMsg(anyPlayable ? "<b>Te jössz!</b> Tegyél " + COLOR_HU[G.currentColor].toLowerCase() +
               " lapot, vagy azonos számot/jelt." :
               "<b>Te jössz!</b> Nincs megfelelő lapod — húzz a pakliból!");
-      const now = Date.now();
+      const now = Date.now(); AudioSys.themeSound("turn");
       if (now - G.lastYourTurnVoice > 60000) { AudioSys.say("te-jossz"); G.lastYourTurnVoice = now; }
     }
     renderAll();
@@ -1908,7 +2027,7 @@ async function playCard(idx, card, chosenColor, fromEl) {
   const victim = nextIdx(idx);
   let steps = 1;
   if (card.type === "skip") {
-    banner("⊘"); AudioSys.say("kihagyas");
+    banner("⊘"); AudioSys.say("kihagyas"); AudioSys.themeSound("skip");
     setMsg(p.name + " <b>kihagyta</b> " + G.players[victim].name + " körét!");
     setMood(victim, "sad", 1600);
     if (victim !== 0 && Math.random() < 0.5) bubble(victim, pick(LINES[G.players[victim].name].hit));
@@ -1916,7 +2035,7 @@ async function playCard(idx, card, chosenColor, fromEl) {
     await sleep(780);
   } else if (card.type === "reverse") {
     G.direction *= -1;
-    banner("⇌"); AudioSys.say("iranyvaltas");
+    banner("⇌"); AudioSys.say("iranyvaltas"); AudioSys.themeSound("reverse");
     setMsg("<b>Irányváltás!</b> Mostantól " + (G.direction > 0 ? "óramutató szerint" : "ellenkező irányban") + " haladunk.");
     renderAll();
     await sleep(780);
@@ -1924,7 +2043,7 @@ async function playCard(idx, card, chosenColor, fromEl) {
   } else if (card.type === "draw2" || card.type === "wild4") {
     const amount = card.type === "draw2" ? 2 : 4;
     banner("+" + amount);
-    AudioSys.say(card.type === "draw2" ? "huzz-kettot" : "huzz-negyet");
+    AudioSys.say(card.type === "draw2" ? "huzz-kettot" : "huzz-negyet"); AudioSys.themeSound(card.type);
     if (card.type === "wild4") {
       $("table").classList.remove("shake"); void $("table").offsetWidth; $("table").classList.add("shake");
     }
@@ -1966,6 +2085,7 @@ async function playCard(idx, card, chosenColor, fromEl) {
 
 /* +4 challenge resolution. Returns "challengerPlays" if bluff caught, else "victimDraws". */
 async function resolveWild4(playerIdx, victimIdx, bluff) {
+  AudioSys.themeSound("challenge");
   let challenged = false;
   if (victimIdx === 0) {
     challenged = await askChallenge(G.players[playerIdx].name);
@@ -2052,7 +2172,7 @@ async function unoPenalty(idx, caughtBy, restart) {
   G.unoUncalledHuman = false; G.unoArmed = false; p.saidUno = false;
   if (G.catchable === idx) { G.catchable = null; $("catchBtn").classList.remove("show"); }
   banner("+" + amount + " BÜNTETÉS!");
-  AudioSys.play("error", 0.8);
+  AudioSys.play("error", 0.8); AudioSys.themeSound("penalty");
   setMsg("<b>" + p.name + " elfelejtette bemondani az UNO-t!</b> Azonnali büntetés: <b>+" + amount + " lap</b>" +
          (p.unoPenaltyCount > 1 ? " (ez már a " + p.unoPenaltyCount + ". mulasztása)." : "."));
   AudioSys.speakText(p.name + " elfelejtette bemondani az únóót. Büntetés: plusz " + amount + " lap.", { priority: true });
@@ -2102,7 +2222,7 @@ async function finishRound(winnerIdx, lastCard) {
   } else {
     banner(winner.name.toUpperCase() + " NYERT!");
     AudioSys.play("disappoint", 0.7);
-    AudioSys.themeSound("win");
+    AudioSys.themeSound("lose");
     if (!AudioSys.speakText(matchOver && G.target !== 1 ? "A kört " + winner.name + " nyerte, gratulálok! A teljes játékot is " + winner.name + " nyerte, gratulálok!" : "A kört " + winner.name + " nyerte, gratulálok!", { priority: true }))
       AudioSys.say("kor-vesztettel", { priority: true, force: true });
     setMood(winnerIdx, "happy"); setMood(0, "sad");
@@ -2316,7 +2436,7 @@ function initUI() {
       const b = document.createElement("button"); b.type = "button"; b.textContent = icon;
       b.title = "Avatar: " + icon; b.setAttribute("aria-label", "Avatar választása: " + icon);
       b.classList.toggle("sel", icon === playerProfile.avatar);
-      b.onclick = () => { playerProfile.avatar = icon; savePlayerProfile(); avatarPick.querySelectorAll("button").forEach(x=>x.classList.toggle("sel",x===b)); AudioSys.unlock(); AudioSys.play("ding",0.45); AudioSys.themeSound("color"); if (G.players.length) renderAll(); };
+      b.onclick = () => { playerProfile.avatar = icon; savePlayerProfile(); avatarPick.querySelectorAll("button").forEach(x=>x.classList.toggle("sel",x===b)); AudioSys.unlock(); AudioSys.play("ding",0.45); AudioSys.themeSound("button"); if (G.players.length) renderAll(); };
       avatarPick.appendChild(b);
     });
   }
@@ -2343,7 +2463,7 @@ function initUI() {
   $("voiceToggle").onchange = e => { AudioSys.voiceOn = e.target.checked; syncAudioBtns(); };
   $("volRange").oninput = e => {
     AudioSys.setVolume(e.target.value / 100);
-    AudioSys.soundOn = AudioSys.volume > 0;
+    AudioSys.soundOn = AudioSys.volume > 0; AudioSys.updateMusic();
     syncAudioBtns();
   };
   $("volRange").onchange = () => { AudioSys.unlock(); AudioSys.play("place1", 0.85); };
@@ -2415,7 +2535,7 @@ function initUI() {
   };
   $("soundBtn").onclick = () => {
     AudioSys.unlock();
-    AudioSys.soundOn = !AudioSys.soundOn;
+    AudioSys.soundOn = !AudioSys.soundOn; AudioSys.updateMusic();
     if (AudioSys.soundOn && AudioSys.volume === 0) AudioSys.setVolume(0.85);
     syncAudioBtns();
     if (AudioSys.soundOn) AudioSys.play("place1", 0.8);
@@ -2436,13 +2556,13 @@ function initUI() {
   $("rulesBtn").onclick = () => { $("rulesOverlay").hidden = false; };
   $("rulesClose").onclick = () => { $("rulesOverlay").hidden = true; };
   $("menuBtn").onclick = () => {
-    G.paused = true;
+    G.paused = true; AudioSys.updateMusic();
     $("resumeBtn").hidden = !G.started || G.roundOver;
     $("menuOverlay").hidden = false;
   };
   $("resumeBtn").onclick = () => {
     $("menuOverlay").hidden = true;
-    G.paused = false;
+    G.paused = false; setTimeout(() => AudioSys.updateMusic(), 80);
   };
   $("toMenuBtn").onclick = () => {
     $("roundOverlay").hidden = true;
@@ -2470,6 +2590,10 @@ function syncAudioBtns() {
   $("voiceBtn").classList.toggle("off", !AudioSys.voiceOn);
   AudioSys.updateStatus();
 }
+document.addEventListener("visibilitychange", () => {
+  document.body.classList.toggle("fx-paused", document.hidden);
+  if (typeof AudioSys !== "undefined") AudioSys.updateMusic();
+});
 document.addEventListener("DOMContentLoaded", initUI);
 </script>
 </body>
