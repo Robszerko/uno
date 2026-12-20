@@ -600,9 +600,55 @@
     #menuOverlay .bigBtn { padding: 12px 34px; font-size: 18px; margin-top: 8px; }
     #menuOverlay .credits { margin-top: 6px; font-size: 11px; line-height: 1.35; }
   }
+
+  /* ===== 2026 seasonal themes + profile + chosen-colour centre ===== */
+  :root { --current-color:#d92318; --current-color-soft:rgba(217,35,24,.20); }
+  #colorGlow { position:absolute; z-index:-1; left:50%; top:50%; width:clamp(270px,56vmin,460px); height:clamp(270px,56vmin,460px); transform:translate(-50%,-50%); border-radius:50%; pointer-events:none;
+    background:radial-gradient(circle, var(--current-color-soft) 0%, var(--current-color-soft) 42%, rgba(255,255,255,0) 72%);
+    border:2px solid var(--current-color); box-shadow:0 0 42px var(--current-color-soft), inset 0 0 55px var(--current-color-soft);
+    opacity:.82; transition:background .45s ease,border-color .45s ease,box-shadow .45s ease; }
+  #colorGlow.pulse { animation:colorGlowPulse .8s ease-out; }
+  @keyframes colorGlowPulse { 0%{transform:translate(-50%,-50%) scale(.94);opacity:1} 100%{transform:translate(-50%,-50%) scale(1);opacity:.82} }
+  #seasonFx { position:fixed; inset:0; z-index:5; pointer-events:none; overflow:hidden; }
+  #seasonFx .flake,#seasonFx .spark { position:absolute; top:-8vh; animation:seasonFall linear infinite; will-change:transform; }
+  #seasonFx .spark { animation-name:seasonSpark; }
+  @keyframes seasonFall { to { transform:translate3d(var(--drift,30px),112vh,0) rotate(340deg); } }
+  @keyframes seasonSpark { 0%{transform:translateY(108vh) scale(.5);opacity:0} 12%{opacity:1} 100%{transform:translateY(-8vh) translateX(var(--drift,30px)) scale(1.15) rotate(260deg);opacity:0} }
+  .seasonGarland { position:absolute; left:0; right:0; top:0; height:44px; display:flex; justify-content:space-around; align-items:flex-start; font-size:clamp(17px,3vmin,27px); filter:drop-shadow(0 3px 5px rgba(0,0,0,.55)); }
+  .seasonGarland span:nth-child(odd){ transform:translateY(9px) rotate(-7deg); } .seasonGarland span:nth-child(even){ transform:translateY(2px) rotate(7deg); }
+  .seasonCorner { position:absolute; bottom:8px; font-size:clamp(34px,7vmin,68px); opacity:.92; filter:drop-shadow(0 8px 12px rgba(0,0,0,.55)); }
+  .seasonCorner.left{left:10px}.seasonCorner.right{right:10px;transform:scaleX(-1)}
+  .card .seasonMark { position:absolute; z-index:2; left:7%; bottom:6%; font-size:calc(var(--cw)*.22); line-height:1; opacity:.9; filter:drop-shadow(1px 2px 1px rgba(0,0,0,.45)); pointer-events:none; }
+  .card.back .seasonMark { right:auto; left:50%; bottom:9%; transform:translateX(-50%); font-size:calc(var(--cw)*.25); }
+  .profileBox { margin:10px 0 2px; text-align:left; }
+  .profileRow { display:flex; gap:9px; align-items:center; }
+  #playerNameInput { flex:1; min-width:0; border-radius:999px; border:1px solid rgba(232,197,110,.65); background:rgba(0,0,0,.42); color:#fff7e2; padding:10px 15px; font:inherit; font-weight:800; outline:none; }
+  #playerNameInput:focus { box-shadow:0 0 0 3px rgba(255,210,63,.35); }
+  #avatarPick { display:grid; grid-template-columns:repeat(9,1fr); gap:6px; margin-top:8px; }
+  #avatarPick button { aspect-ratio:1; border-radius:50%; border:2px solid rgba(255,255,255,.28); background:radial-gradient(circle at 35% 28%,#fff8dc,#e8d7a8 58%,#b98c3e); font-size:clamp(17px,3.4vmin,25px); display:grid; place-items:center; padding:0; }
+  #avatarPick button.sel { border-color:#ffd23f; box-shadow:0 0 0 3px rgba(255,210,63,.55),0 0 18px rgba(255,210,63,.65); transform:scale(1.08); }
+  .multiNote { font-size:12.5px; line-height:1.35; color:#e9dcba; margin-top:7px; }
+  body.theme-christmas { background:radial-gradient(120% 90% at 50% 0%,#175c3a 0%,#0b3524 48%,#04170f 100%); }
+  body.theme-christmas #table { background:radial-gradient(ellipse 62% 58% at 50% 46%,rgba(255,255,255,.18),rgba(255,255,255,0) 60%),radial-gradient(ellipse 100% 100% at 50% 50%,#177245 0%,#0d5230 55%,#06351e 100%); }
+  body.theme-christmas .panel { background:radial-gradient(120% 70% at 50% -10%,rgba(255,225,160,.28),rgba(255,225,160,0) 55%),linear-gradient(168deg,#174a30,#0a2c1c 52%,#140d0d); border-color:rgba(255,210,110,.8); }
+  body.theme-christmas #menuTitle { color:#ffe7a3; text-shadow:4px 4px 0 #a8140c,0 0 34px rgba(255,190,70,.65),0 16px 36px rgba(0,0,0,.6); }
+  body.theme-christmas .card.back .field { background:radial-gradient(120% 120% at 30% 20%,#1d9e4b,#0d6234 58%,#063d20); }
+  body.theme-christmas .card.back .oval { background:radial-gradient(ellipse at 38% 32%,#c92318,#7d0f08 76%); }
+  body.theme-christmas #unoBtn { border-color:#fff3cf; box-shadow:0 0 0 3px #14663a,0 0 28px rgba(255,210,90,.65),0 16px 32px rgba(0,0,0,.6),inset 0 -10px 18px rgba(0,0,0,.38),inset 0 6px 12px rgba(255,255,255,.35); }
+  body.theme-newyear { background:radial-gradient(120% 90% at 50% 0%,#34245e 0%,#17102e 48%,#05040d 100%); }
+  body.theme-newyear #table { background:radial-gradient(ellipse 62% 58% at 50% 46%,rgba(255,224,140,.18),rgba(255,255,255,0) 60%),radial-gradient(ellipse 100% 100% at 50% 50%,#27365f 0%,#17223f 55%,#090f22 100%); }
+  body.theme-newyear .panel { background:radial-gradient(120% 70% at 50% -10%,rgba(255,224,140,.30),rgba(255,224,140,0) 55%),linear-gradient(168deg,#24184a,#120d2c 52%,#070510); border-color:rgba(255,215,110,.85); }
+  body.theme-newyear #menuTitle { color:#ffe27a; text-shadow:4px 4px 0 #5b2a86,0 0 36px rgba(255,205,80,.75),0 16px 36px rgba(0,0,0,.65); }
+  body.theme-newyear .card.back .field { background:radial-gradient(120% 120% at 30% 20%,#3a2a68,#17102e 58%,#05040d); }
+  body.theme-newyear .card.back .oval { background:radial-gradient(ellipse at 38% 32%,#8a6420,#3a2a08 76%); }
+  body.theme-newyear #unoBtn { background:radial-gradient(circle at 32% 24%,rgba(255,255,255,.65),rgba(255,255,255,0) 42%),radial-gradient(circle at 50% 46%,#ffe27a 0%,#d99a12 56%,#7a5200 100%); color:#fff8dc; border-color:#fff3cf; }
+  @media (max-width:640px){ #avatarPick{grid-template-columns:repeat(9,1fr);gap:4px} .seasonCorner{opacity:.72;font-size:38px} .seasonGarland{height:34px} }
+  @media (prefers-reduced-motion:reduce){ #seasonFx .flake,#seasonFx .spark,#colorGlow.pulse{animation:none!important} }
+
 </style>
 </head>
 <body>
+<div id="seasonFx" aria-hidden="true"></div>
 <div id="stage">
   <div id="topbar">
     <div id="roundInfo">UNO Játék</div>
@@ -622,6 +668,7 @@
     <div class="player" id="pRight"></div>
 
     <div id="center">
+      <div id="colorGlow" aria-hidden="true"></div>
       <div id="dirRing"></div>
       <div class="pile" id="drawPile">
         <div class="stackShadow" id="drawStack"></div>
@@ -662,6 +709,13 @@
     <div id="menuTitle">UNO!</div>
     <div id="menuSub">Hivatalos szabályokkal, három ellenféllel, magyar bemondással.</div>
     <div class="oppIntro" id="oppIntro"></div>
+    <div class="profileBox">
+      <div class="lbl" style="font-weight:800;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#e8c56e;margin-bottom:5px">Játékosprofil</div>
+      <div class="profileRow"><input id="playerNameInput" maxlength="18" autocomplete="nickname" aria-label="A neved" placeholder="A neved (pl. Nagy)"></div>
+      <div id="avatarPick" aria-label="Avatarválasztó"></div>
+      <div class="multiNote">🎴 Válassz cuki kártyás avatart! A neved és avatarod megmarad ezen az eszközön, és az online szobakódos játékhoz is ez lesz az alap.</div>
+    </div>
+
     <div class="optGroup"><div class="lbl">Nehézség</div>
       <div class="seg" id="diffSeg">
         <button data-v="easy">Könnyű</button>
@@ -698,7 +752,7 @@
     <button class="bigBtn" id="startBtn">▶ Játék indítása</button>
     <div class="btnRow"><button class="ghostBtn" id="resumeBtn" hidden>Vissza a játékhoz</button></div>
     <div class="credits">108 lapos pakli · mindenki 7 lapot kap · színre, számra vagy jelre tehetsz.<br>
-    Amikor egy lapod marad, nyomd meg az <b>„UNO! mondom!”</b> gombot — magyarul szólal meg.</div>
+    Amikor már csak két lapod van, nyomd meg az <b>„UNO! mondom!”</b> gombot, mielőtt letennéd az egyiket — a hang magyarosan <b>„ÚNÓÓ!”</b>-t mond. Ha elfelejted, azonnal büntetőlapokat kapsz: először +2, következőleg +3, azután +4, és így tovább.</div>
   </div>
 </div>
 
@@ -770,9 +824,8 @@
       </ul>
       <h3>UNO bemondás</h3>
       <ul>
-        <li>Amikor egy lapod marad, nyomd meg az <b>„UNO! mondom!”</b> gombot (akár előre is,
-        amikor már csak két lapod van) — a bemondás magyarul hangzik el. Ha elmulasztod és észreveszik, 2 lap a büntetés.</li>
-        <li>Ha az ellenfél mulasztja el, az „Elkaptam!” gombbal kaphatod el.</li>
+        <li>Amikor már csak két lapod van, a következő lap letétele előtt nyomd meg az <b>„UNO! mondom!”</b> gombot — a felirat UNO marad, a hang viszont magyarosan <b>„ÚNÓÓ!”</b>-t mond.</li>
+        <li>Ha valaki elfelejti bemondani és egy lapja marad, azonnal büntetőlapokat kap: először <b>+2</b>, a következő mulasztásnál <b>+3</b>, azután <b>+4</b>, majd minden újabb mulasztásnál eggyel többet. Ez minden játékosra vonatkozik.</li>
       </ul>
       <h3>Pontozás</h3>
       <ul>
@@ -801,6 +854,95 @@ const COLORS = ["red", "yellow", "green", "blue"];
 const COLOR_HU = { red: "Piros", yellow: "Sárga", green: "Zöld", blue: "Kék" };
 const COLOR_HEX = { red: "#d92318", yellow: "#f5b301", green: "#1d9e4b", blue: "#1668d8" };
 
+/* ===== seasonal theme schedule (Europe/Budapest) =====
+   Christmas: until 2026-12-31 00:00:00 CET
+   New Year: 2026-12-31 00:00:00 through 2027-01-01 23:59:59 CET
+   Original: from 2027-01-02 00:00:00 CET. Preview: ?theme=christmas|newyear|original */
+const THEME_BOUNDARIES = {
+  christmasEnd: Date.parse("2026-12-31T00:00:00+01:00"),
+  newYearEnd: Date.parse("2027-01-02T00:00:00+01:00")
+};
+function scheduledTheme(nowMs) {
+  const t = nowMs == null ? Date.now() : nowMs;
+  if (t < THEME_BOUNDARIES.christmasEnd) return "christmas";
+  if (t < THEME_BOUNDARIES.newYearEnd) return "newyear";
+  return "original";
+}
+const THEME_OVERRIDE = new URLSearchParams(location.search).get("theme");
+let currentTheme = ["christmas","newyear","original"].includes(THEME_OVERRIDE) ? THEME_OVERRIDE : scheduledTheme();
+const SEASON_MARKS = {
+  christmas: { red:"🎅", yellow:"⭐", green:"🎄", blue:"❄️", wild:"🎁", back:"🎄" },
+  newyear: { red:"🎆", yellow:"🥂", green:"🍾", blue:"✨", wild:"🎉", back:"🥂" },
+  original: { red:"", yellow:"", green:"", blue:"", wild:"", back:"" }
+};
+function seasonMark(card) {
+  const m = SEASON_MARKS[currentTheme] || SEASON_MARKS.original;
+  return card ? (m[card.color] || "") : m.back;
+}
+function applyTheme(theme, rerender) {
+  currentTheme = theme;
+  document.body.classList.remove("theme-christmas","theme-newyear","theme-original");
+  document.body.classList.add("theme-" + theme);
+  document.title = theme === "christmas" ? "🎄 UNO Játék – Karácsony" : theme === "newyear" ? "🥂 UNO Játék – Szilveszter" : "UNO Játék";
+  const title = document.getElementById("menuTitle"), sub = document.getElementById("menuSub");
+  if (title) title.textContent = theme === "christmas" ? "🎄 UNO! 🎄" : theme === "newyear" ? "🥂 UNO! 🎆" : "UNO!";
+  if (sub) sub.textContent = theme === "christmas"
+    ? "Karácsonyi UNO hóeséssel, csengőszóval és magyar bemondással — december 31. 00:00-ig."
+    : theme === "newyear"
+    ? "Szilveszteri UNO pezsgővel, tűzijátékkal és magyar bemondással — január 1. 23:59:59-ig."
+    : "Hivatalos szabályokkal, három ellenféllel, magyar bemondással.";
+  const fx = document.getElementById("seasonFx");
+  if (fx) {
+    fx.innerHTML = "";
+    if (theme !== "original") {
+      const garland = document.createElement("div"); garland.className = "seasonGarland";
+      const icons = theme === "christmas" ? ["🔴","🟡","🟢","🔵","🎄","⭐","🔔","🎁","❄️","🟢","🟡","🔴"] : ["✨","🎆","🥂","⭐","🍾","🎉","🕛","🎈","✨","🎆","🥂","⭐"];
+      garland.innerHTML = icons.map(x => "<span>" + x + "</span>").join("");
+      fx.appendChild(garland);
+      const left = document.createElement("div"); left.className = "seasonCorner left"; left.textContent = theme === "christmas" ? "🎄" : "🍾"; fx.appendChild(left);
+      const right = document.createElement("div"); right.className = "seasonCorner right"; right.textContent = theme === "christmas" ? "🎁" : "🥂"; fx.appendChild(right);
+      const chars = theme === "christmas" ? ["❄","❅","✻","•"] : ["✦","✧","★","•"];
+      for (let i = 0; i < 42; i++) {
+        const el = document.createElement("span"); el.className = theme === "christmas" ? "flake" : "spark";
+        el.textContent = chars[i % chars.length];
+        el.style.left = (Math.random() * 100) + "vw";
+        el.style.fontSize = (10 + Math.random() * 18) + "px";
+        el.style.opacity = String(.35 + Math.random() * .6);
+        el.style.color = theme === "christmas" ? "#ffffff" : ["#ffe27a","#ffffff","#ffb3e2","#9be7ff"][i % 4];
+        el.style.setProperty("--drift", (Math.random() * 90 - 45) + "px");
+        el.style.animationDuration = (7 + Math.random() * 9) + "s";
+        el.style.animationDelay = (-Math.random() * 14) + "s";
+        fx.appendChild(el);
+      }
+    }
+  }
+  if (rerender && typeof renderAll === "function" && typeof G !== "undefined" && G.players && G.players.length) renderAll();
+}
+function watchThemeBoundary() {
+  if (THEME_OVERRIDE) return;
+  const now = Date.now();
+  const next = now < THEME_BOUNDARIES.christmasEnd ? THEME_BOUNDARIES.christmasEnd
+             : now < THEME_BOUNDARIES.newYearEnd ? THEME_BOUNDARIES.newYearEnd : null;
+  if (!next) return;
+  setTimeout(() => { applyTheme(scheduledTheme(), true); watchThemeBoundary(); }, Math.min(next - now + 250, 2147483647));
+}
+/* ===== player profile (name + cute card avatars; multiplayer-ready) ===== */
+const AVATAR_CHOICES = ["🃏","♠️","♥️","♦️","♣️","👑","🦊","🐰","🐼","🦉","🐸","🦁","🐯","🦄","🐙","🤖","👽","🎩"];
+const PROFILE_KEY = "uno-player-profile-v1";
+function cleanPlayerName(v) { return String(v || "").replace(/[<>&\"']/g, "").trim().slice(0, 18) || "Te"; }
+let playerProfile = { name: "Te", avatar: "🃏" };
+try {
+  const saved = JSON.parse(localStorage.getItem(PROFILE_KEY) || "null");
+  if (saved) playerProfile = { name: cleanPlayerName(saved.name), avatar: AVATAR_CHOICES.includes(saved.avatar) ? saved.avatar : "🃏" };
+} catch (e) {}
+function savePlayerProfile() {
+  playerProfile.name = cleanPlayerName(playerProfile.name);
+  try { localStorage.setItem(PROFILE_KEY, JSON.stringify(playerProfile)); } catch (e) {}
+  if (typeof PEOPLE !== "undefined") { PEOPLE[0].name = playerProfile.name; PEOPLE[0].avatarIcon = playerProfile.avatar; }
+  if (typeof G !== "undefined" && G.players && G.players[0]) { G.players[0].name = playerProfile.name; G.players[0].avatarIcon = playerProfile.avatar; }
+}
+
+
 const SKIP_SVG = '<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="13"><circle cx="50" cy="50" r="36"/><line x1="25" y1="75" x2="75" y2="25"/></svg>';
 const REV_SVG = '<svg viewBox="0 0 100 100" fill="currentColor">' +
   '<path d="M14 30 L62 30 L50 16 L88 38 L50 60 L62 46 L14 46 Z" transform="translate(0 -10)"/>' +
@@ -811,6 +953,17 @@ const DIR_SVG = '<svg viewBox="0 0 200 200" fill="none" stroke="rgba(255,224,138
 
 /* ---------- avatars (original SVG characters) ---------- */
 function avatarSVG(p, mood) {
+  const hat = currentTheme === "christmas"
+    ? '<path d="M24 34 Q38 2 72 8 Q58 18 76 30 Q50 22 24 34Z" fill="#c92318"/><rect x="21" y="30" width="58" height="10" rx="5" fill="#fff"/><circle cx="73" cy="9" r="7" fill="#fff"/>'
+    : currentTheme === "newyear"
+    ? '<path d="M50 2 L68 38 L32 38Z" fill="#2a1a5e" stroke="#ffd23f" stroke-width="3"/><circle cx="50" cy="4" r="6" fill="#ffd23f"/><path d="M40 24 L60 24" stroke="#ffd23f" stroke-width="4"/>'
+    : "";
+  if (p.avatarIcon) {
+    return '<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" fill="' + p.bg + '"/>' +
+      '<rect x="27" y="20" width="46" height="64" rx="8" fill="#fff" transform="rotate(-7 50 52)"/>' +
+      '<rect x="31" y="24" width="38" height="56" rx="6" fill="' + p.shirt + '" transform="rotate(-7 50 52)"/>' +
+      '<text x="50" y="66" text-anchor="middle" font-size="38">' + p.avatarIcon + '</text>' + hat + '</svg>';
+  }
   const mouth = mood === "happy" ? "M38 63 Q50 74 62 63" :
                 mood === "sad" ? "M38 70 Q50 60 62 70" :
                 mood === "wow" ? "" : "M40 66 Q50 70 60 66";
@@ -840,11 +993,11 @@ function avatarSVG(p, mood) {
     beard + hair + brows +
     '<circle cx="37" cy="50" r="3.6" fill="#26221f"/><circle cx="63" cy="50" r="3.6" fill="#26221f"/>' +
     '<circle cx="31" cy="60" r="5" fill="#f2a18e" opacity=".55"/><circle cx="69" cy="60" r="5" fill="#f2a18e" opacity=".55"/>' +
-    mouthEl + glasses + '</svg>';
+    mouthEl + glasses + hat + '</svg>';
 }
 
 const PEOPLE = [
-  { name: "Te", human: true, skin: "#f2c49b", hair: "short", hairColor: "#3a2a1c",
+  { name: playerProfile.name, avatarIcon: playerProfile.avatar, human: true, skin: "#f2c49b", hair: "short", hairColor: "#3a2a1c",
     shirt: "#1668d8", bg: "#bcd8ff", voice: "uno-ferfi", voiceRate: 1.0 },
   { name: "Bence", style: "cautious", styleHu: "Óvatos, megfontolt játékos",
     skin: "#e8b48c", hair: "cap", hairColor: "#1d9e4b", shirt: "#2e7d4f", bg: "#c4ecd2",
@@ -1080,6 +1233,78 @@ const AudioSys = {
     this.playWhenReady(item.name, 1.12, item.rate, finish);
     setTimeout(finish, 7000); /* safety: never wedge the voice queue */
   },
+
+  speakText(text, opts) {
+    opts = opts || {};
+    if (!this.voiceOn) return false;
+    try {
+      if (!("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window)) return false;
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = "hu-HU"; u.rate = opts.rate || 0.96; u.pitch = opts.pitch || 1.02;
+      u.volume = Math.max(0, Math.min(1, this.volume));
+      const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+      const hu = voices.find(v => /^hu([-_]|$)/i.test(v.lang || "")) || voices.find(v => /hungarian|magyar/i.test(v.name || ""));
+      if (hu) u.voice = hu;
+      if (opts.priority) window.speechSynthesis.cancel();
+      window.speechSynthesis.speak(u);
+      return true;
+    } catch (e) { return false; }
+  },
+  sayUno(player) {
+    if (!this.voiceOn) return;
+    this.unlock();
+    if (!this.speakText("Únóó!", { priority: true, rate: 0.92, pitch: 1.08 })) {
+      this.say(player && player.voice ? player.voice : "uno-ferfi", { priority: true, force: true, rate: player ? player.voiceRate : 1 });
+    }
+    this.themeSound("uno");
+  },
+  tone(freq, at, dur, gain, type) {
+    if (!this.ctx || this.ctx.state !== "running") return;
+    const t = this.ctx.currentTime + (at || 0);
+    const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+    o.type = type || "sine"; o.frequency.setValueAtTime(freq, t);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(Math.max(0.0002, gain || 0.08), t + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + (dur || 0.25));
+    o.connect(g); g.connect(this.master); o.start(t); o.stop(t + (dur || 0.25) + 0.05);
+  },
+  noiseBurst(at, dur, gain, freq) {
+    if (!this.ctx || this.ctx.state !== "running") return;
+    const t = this.ctx.currentTime + (at || 0), len = Math.max(1, Math.floor(this.ctx.sampleRate * dur));
+    const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+    const src = this.ctx.createBufferSource(); src.buffer = buf;
+    const f = this.ctx.createBiquadFilter(); f.type = "bandpass"; f.frequency.value = freq || 1800; f.Q.value = 0.8;
+    const g = this.ctx.createGain(); g.gain.value = gain || 0.08;
+    src.connect(f); f.connect(g); g.connect(this.master); src.start(t);
+  },
+  themeSound(event) {
+    if (!this.soundOn || currentTheme === "original") return;
+    this.ensure();
+    if (!this.ctx) return;
+    const play = () => {
+      if (currentTheme === "christmas") {
+        if (event === "place" || event === "draw" || event === "color") { this.tone(1568, 0, .18, .035, "triangle"); this.tone(2093, .055, .22, .028, "sine"); this.noiseBurst(0, .12, .018, 5200); }
+        else if (event === "uno") [1319,1568,2093].forEach((f,i)=>this.tone(f,i*.09,.32,.055,"triangle"));
+        else if (event === "start" || event === "win") {
+          /* Jingle Bells (public-domain melody), short motif */
+          const n = [[659,0],[659,.16],[659,.32],[659,.56],[659,.72],[659,.88],[659,1.12],[784,1.28],[523,1.44],[587,1.60],[659,1.84]];
+          n.forEach(([f,t])=>{ this.tone(f,t,.22,.055,"triangle"); this.tone(f*2,t,.16,.018,"sine"); });
+          for (let i=0;i<8;i++) this.noiseBurst(i*.16,.08,.012,6200);
+        }
+      } else if (currentTheme === "newyear") {
+        if (event === "place" || event === "draw" || event === "color") { this.tone(1175,0,.16,.03,"triangle"); this.tone(1760,.05,.2,.025,"sine"); }
+        else if (event === "uno") { this.noiseBurst(0,.18,.09,900); [880,1175,1568,2093].forEach((f,i)=>this.tone(f,.05+i*.08,.3,.05,"triangle")); }
+        else if (event === "start" || event === "win") {
+          this.noiseBurst(0,.22,.13,750); /* champagne cork */
+          [523,659,784,1047,784,1047].forEach((f,i)=>this.tone(f,.12+i*.15,.34,.055,"triangle"));
+          [0.25,0.75,1.25].forEach(t=>{ this.noiseBurst(t,.45,.045,2600); this.tone(2093,t,.5,.02,"sine"); }); /* fireworks */
+        }
+      }
+    };
+    if (this.ctx.state === "running") play();
+    else this.ctx.resume().then(play).catch(()=>{});
+  },
   /* Hang tesztelése: forces sound on, unlocks, plays shuffle + Hungarian
      announcement + the Hungarian „UNO!” call, in that order */
   test() {
@@ -1093,7 +1318,7 @@ const AudioSys = {
     this.unlock();
     this.play("shuffle2", 0.95, 1);
     setTimeout(() => this.say("keverem", { force: true, priority: true }), 450);
-    setTimeout(() => this.say("uno-ferfi", { force: true }), 700);
+    setTimeout(() => this.sayUno(null), 700);
     this.updateStatus();
   }
 };
@@ -1140,7 +1365,7 @@ function cardEl(card, faceUp) {
   if (!faceUp) {
     el.className = "card back";
     el.innerHTML = '<div class="field"></div><div class="pattern"></div><div class="oval"></div>' +
-                   '<div class="backText">UNO</div>';
+                   '<div class="backText">UNO</div>' + (seasonMark(null) ? '<div class="seasonMark">' + seasonMark(null) + '</div>' : '');
     el.setAttribute("aria-label", "Kártya hátoldala");
     return el;
   }
@@ -1150,7 +1375,8 @@ function cardEl(card, faceUp) {
     '<div class="field"><div class="oval' + (rainbow ? " rainbow" : "") + '"></div></div>' +
     '<div class="corner tl">' + symbolHTML(card, true) + '</div>' +
     '<div class="big">' + symbolHTML(card, false) + '</div>' +
-    '<div class="corner br">' + symbolHTML(card, true) + '</div>';
+    '<div class="corner br">' + symbolHTML(card, true) + '</div>' +
+    (seasonMark(card) ? '<div class="seasonMark">' + seasonMark(card) + '</div>' : '');
   el.dataset.cardId = card.id;
   el.setAttribute("role", "button");
   el.setAttribute("aria-label", cardLabel(card));
@@ -1177,7 +1403,8 @@ const DIFF = {
 const POS_EL = [null, "pLeft", "pTop", "pRight"];
 
 function newPlayers() {
-  return PEOPLE.map((p, i) => ({ ...p, idx: i, hand: [], score: 0, mood: "neutral", saidUno: false }));
+  savePlayerProfile();
+  return PEOPLE.map((p, i) => ({ ...p, idx: i, hand: [], score: 0, mood: "neutral", saidUno: false, unoPenaltyCount: 0 }));
 }
 function topCard() { return G.discard[G.discard.length - 1]; }
 function nextIdx(from, steps) {
@@ -1252,7 +1479,7 @@ function renderPlayers() {
   const me = G.players[0];
   if (me) {
     $("meTag").innerHTML = '<div class="avatarWrap">' + avatarSVG(me, me.mood) + '</div>' +
-      '<div><div class="nm">Te</div><div class="sc">' + me.score + ' pont · ' + me.hand.length + ' lap</div></div>';
+      '<div><div class="nm">' + me.name + '</div><div class="sc">' + me.score + ' pont · ' + me.hand.length + ' lap</div></div>';
     $("meTag").classList.toggle("active", G.current === 0 && !G.roundOver);
   }
   renderChips();
@@ -1262,7 +1489,7 @@ function renderChips() {
   G.players.forEach((p, i) => {
     const chip = document.createElement("div");
     chip.className = "chip" + (G.current === i && !G.roundOver ? " active" : "");
-    chip.innerHTML = '<span class="dot" style="background:' + p.shirt + '">' + p.name[0] + '</span>' +
+    chip.innerHTML = '<span class="dot" style="background:' + p.shirt + '">' + (p.avatarIcon || p.name[0]) + '</span>' +
       '<span class="chipName">' + p.name + '</span> <b>' + p.score + '</b>';
     wrap.appendChild(chip);
   });
@@ -1292,6 +1519,13 @@ function renderPiles() {
   }
   $("colorDot").style.background = COLOR_HEX[G.currentColor];
   $("colorName").textContent = COLOR_HU[G.currentColor];
+  document.documentElement.style.setProperty("--current-color", COLOR_HEX[G.currentColor]);
+  document.documentElement.style.setProperty("--current-color-soft", COLOR_HEX[G.currentColor] + "33");
+  const glow = $("colorGlow");
+  if (glow && glow.dataset.color !== G.currentColor) {
+    glow.dataset.color = G.currentColor;
+    glow.classList.remove("pulse"); void glow.offsetWidth; glow.classList.add("pulse");
+  }
   $("dirRing").classList.toggle("rev", G.direction < 0);
 }
 function renderHand() {
@@ -1337,7 +1571,7 @@ function renderAll() { renderPlayers(); renderPiles(); renderHand(); }
 function updateUnoBtn() {
   const me = G.players[0]; const btn = $("unoBtn");
   if (!me) return;
-  btn.classList.toggle("urgent", G.unoUncalledHuman && me.hand.length === 1);
+  btn.classList.toggle("urgent", !G.unoArmed && me.hand.length === 2 && G.current === 0 && !G.roundOver);
   btn.classList.toggle("armed", G.unoArmed && me.hand.length <= 2);
 }
 
@@ -1371,7 +1605,7 @@ function confettiBurst() {
   const cv = $("confetti"); const ctx = cv.getContext("2d");
   cv.width = innerWidth; cv.height = innerHeight; cv.style.display = "block";
   const parts = [];
-  const cols = ["#d92318", "#f5b301", "#1d9e4b", "#1668d8", "#ffd23f", "#ffffff"];
+  const cols = currentTheme === "christmas" ? ["#c92318","#14663a","#ffd23f","#ffffff","#ffb3ab"] : currentTheme === "newyear" ? ["#ffd23f","#ffffff","#b388ff","#7ee7ff","#ff9de2"] : ["#d92318", "#f5b301", "#1d9e4b", "#1668d8", "#ffd23f", "#ffffff"];
   for (let i = 0; i < 170; i++) parts.push({
     x: innerWidth / 2 + rand(-90, 90), y: innerHeight * 0.42, vx: rand(-7.5, 7.5),
     vy: rand(-12, -4), s: rand(5, 11), r: rand(0, 6.28), vr: rand(-.25, .25),
@@ -1415,7 +1649,7 @@ async function startRound() {
   G.current = nextIdx(G.dealer);
   renderAll();
   setMsg("<b>" + G.round + ". kör</b> — " + G.players[G.dealer].name + " oszt. Keverés…");
-  AudioSys.say("keverem");
+  AudioSys.say("keverem"); AudioSys.themeSound("start");
   await shuffleAnimation();
   /* deal 7 each, one by one */
   const drawRect = () => rectOf($("drawStack"));
@@ -1520,7 +1754,7 @@ async function drawCards(idx, n, animate) {
     if (!G.deck.length) break;
     const card = G.deck.pop();
     p.hand.push(card); drawn.push(card);
-    if (p.hand.length > 1) { p.saidUno = false; if (idx === 0) { G.unoUncalledHuman = false; } }
+    if (p.hand.length > 1) { p.saidUno = false; if (idx === 0) { G.unoUncalledHuman = false; if (p.hand.length > 2) G.unoArmed = false; } }
     if (animate) {
       AudioSys.play("draw", 0.7);
       const f = flyCard(card, idx === 0, rectOf($("drawStack")), playerAnchor(idx), 330);
@@ -1542,16 +1776,8 @@ function beginTurn() {
   $("drawPendingBtn").hidden = true;
   const cur = G.current;
   renderAll();
-  /* uncalled UNO of the human gets noticed as the next player starts */
-  if (cur !== 0 && G.unoUncalledHuman && G.players[0].hand.length === 1) {
-    const diff = DIFF[G.difficulty];
-    if (Math.random() < diff.notice) { unoPenalty(0, cur, true); return; }
-    G.unoUncalledHuman = false; /* got away with it */
-  }
-  /* AI forgot UNO and nobody caught in time */
-  if (G.catchable != null && cur !== G.catchable && G.turnCount > G.catchableTurn + 1) {
-    G.catchable = null; $("catchBtn").classList.remove("show");
-  }
+  /* Forgotten UNO is penalised immediately in handleUnoMoment(). */
+  G.catchable = null; $("catchBtn").classList.remove("show");
   if (cur === 0) {
     G.busy = false;
     if (G.pendingDraw > 0 && G.stacking) {
@@ -1643,14 +1869,14 @@ async function playCard(idx, card, chosenColor, fromEl) {
   G.drawnCardId = null;
 
   const fromRect = fromEl ? rectOf(fromEl) : playerAnchor(idx);
-  AudioSys.play(pick(["place1", "place2"]), 0.95);
+  AudioSys.play(pick(["place1", "place2"]), 0.95); AudioSys.themeSound("place");
   renderAll();
   await flyCard(card, true, fromRect, rectOf($("discardStack")), 400);
   renderAll();
 
   /* UNO call handling */
   if (p.hand.length === 1) await handleUnoMoment(idx);
-  else if (p.hand.length > 1) p.saidUno = false;
+  else if (p.hand.length > 1) { p.saidUno = false; if (idx === 0 && p.hand.length > 2) G.unoArmed = false; }
 
   /* round win */
   if (p.hand.length === 0) {
@@ -1765,9 +1991,7 @@ async function handleUnoMoment(idx) {
       G.unoArmed = false; p.saidUno = true;
       unoCelebrate(idx);
     } else {
-      G.unoUncalledHuman = true;
-      setMsg("<b>Egy lapod maradt!</b> Nyomd meg gyorsan az <b>„UNO! mondom!”</b> gombot!");
-      AudioSys.play("ding", 0.7);
+      await unoPenalty(idx, null, false);
     }
     updateUnoBtn();
     return;
@@ -1782,10 +2006,7 @@ async function handleUnoMoment(idx) {
     unoCelebrate(idx);
   } else {
     p.saidUno = false;
-    G.catchable = idx; G.catchableTurn = G.turnCount;
-    $("catchBtn").textContent = "Elkaptam! " + p.name + " nem mondta be: „UNO!”";
-    $("catchBtn").classList.add("show");
-    setMsg(p.name + " lapjai fogynak… figyelsz?");
+    await unoPenalty(idx, null, false);
   }
   renderAll();
 }
@@ -1794,8 +2015,7 @@ function unoCelebrate(idx, opts) {
   banner("UNO!");
   /* Hungarian neural voice for every player, human and AI alike.
      opts.speak === false when the button press already spoke it. */
-  if (!opts || opts.speak !== false)
-    AudioSys.say(p.voice, { priority: true, force: true, rate: p.voiceRate });
+  if (!opts || opts.speak !== false) AudioSys.sayUno(p);
   AudioSys.play("applause", 0.35);
   setMood(idx, "wow", 1800);
   if (idx !== 0) bubble(idx, pick(LINES[p.name].uno), 2300);
@@ -1805,17 +2025,23 @@ function unoCelebrate(idx, opts) {
   renderAll();
 }
 async function unoPenalty(idx, caughtBy, restart) {
-  G.unoUncalledHuman = false;
+  const p = G.players[idx];
+  p.unoPenaltyCount = (p.unoPenaltyCount || 0) + 1;
+  const amount = 1 + p.unoPenaltyCount; /* first omission +2, then +3, +4... */
+  G.unoUncalledHuman = false; G.unoArmed = false; p.saidUno = false;
   if (G.catchable === idx) { G.catchable = null; $("catchBtn").classList.remove("show"); }
-  banner("NEM MONDTA!");
+  banner("+" + amount + " BÜNTETÉS!");
   AudioSys.play("error", 0.8);
-  setMsg("<b>" + G.players[caughtBy].name + " elkapta!</b> " + G.players[idx].name +
-         " nem mondta be az UNO-t: <b>+2 lap</b> büntetés.");
-  setMood(idx, "sad", 2200); setMood(caughtBy, "happy", 2200);
+  setMsg("<b>" + p.name + " elfelejtette bemondani az UNO-t!</b> Azonnali büntetés: <b>+" + amount + " lap</b>" +
+         (p.unoPenaltyCount > 1 ? " (ez már a " + p.unoPenaltyCount + ". mulasztása)." : "."));
+  AudioSys.speakText(p.name + " elfelejtette bemondani az únóót. Büntetés: plusz " + amount + " lap.", { priority: true });
+  setMood(idx, "sad", 2200);
   if (restart) G.busy = true;
   renderAll();
   await sleep(900);
-  await drawCards(idx, 2, true);
+  await drawCards(idx, amount, true);
+  p.saidUno = false;
+  renderAll();
   if (restart) { G.busy = false; beginTurn(); }
 }
 
@@ -1847,13 +2073,17 @@ async function finishRound(winnerIdx, lastCard) {
     confettiBurst();
     AudioSys.play("fanfare", 0.9);
     setTimeout(() => AudioSys.play("applause", 0.8), 500);
-    AudioSys.say(matchOver && G.target !== 1 ? "meccs-nyertel" : "kor-nyertel", { priority: true, force: true });
+    AudioSys.themeSound("win");
+    if (!AudioSys.speakText(matchOver && G.target !== 1 ? "A kört Te nyerted, gratulálok! A teljes játékot is Te nyerted, gratulálok!" : "A kört Te nyerted, gratulálok!", { priority: true }))
+      AudioSys.say(matchOver && G.target !== 1 ? "meccs-nyertel" : "kor-nyertel", { priority: true, force: true });
     setMood(0, "happy");
     [1, 2, 3].forEach(i => { setMood(i, "sad"); bubble(i, pick(LINES[G.players[i].name].lose), 2800); });
   } else {
     banner(winner.name.toUpperCase() + " NYERT!");
     AudioSys.play("disappoint", 0.7);
-    AudioSys.say("kor-vesztettel", { priority: true, force: true });
+    AudioSys.themeSound("win");
+    if (!AudioSys.speakText(matchOver && G.target !== 1 ? "A kört " + winner.name + " nyerte, gratulálok! A teljes játékot is " + winner.name + " nyerte, gratulálok!" : "A kört " + winner.name + " nyerte, gratulálok!", { priority: true }))
+      AudioSys.say("kor-vesztettel", { priority: true, force: true });
     setMood(winnerIdx, "happy"); setMood(0, "sad");
     bubble(winnerIdx, pick(LINES[winner.name].win), 2800);
   }
@@ -2028,7 +2258,7 @@ function askColor(warn) {
     const w = $("colorWarn");
     w.hidden = !warn; w.textContent = warn || "";
     ov.querySelectorAll("button[data-color]").forEach(btn => {
-      btn.onclick = () => { ov.hidden = true; AudioSys.play("place2", 0.7); resolve(btn.dataset.color); };
+      btn.onclick = () => { ov.hidden = true; AudioSys.play("place2", 0.7); AudioSys.themeSound("color"); resolve(btn.dataset.color); };
     });
   });
 }
@@ -2052,6 +2282,23 @@ function segWire(id, fn) {
   });
 }
 function initUI() {
+  applyTheme(currentTheme, false); watchThemeBoundary();
+  const nameInput = $("playerNameInput"), avatarPick = $("avatarPick");
+  if (nameInput) {
+    nameInput.value = playerProfile.name === "Te" ? "" : playerProfile.name;
+    nameInput.addEventListener("input", () => { playerProfile.name = cleanPlayerName(nameInput.value); savePlayerProfile(); if (G.players.length) renderAll(); });
+    nameInput.addEventListener("change", () => { nameInput.value = playerProfile.name === "Te" ? "" : playerProfile.name; });
+  }
+  if (avatarPick) {
+    avatarPick.innerHTML = "";
+    AVATAR_CHOICES.forEach(icon => {
+      const b = document.createElement("button"); b.type = "button"; b.textContent = icon;
+      b.title = "Avatar: " + icon; b.setAttribute("aria-label", "Avatar választása: " + icon);
+      b.classList.toggle("sel", icon === playerProfile.avatar);
+      b.onclick = () => { playerProfile.avatar = icon; savePlayerProfile(); avatarPick.querySelectorAll("button").forEach(x=>x.classList.toggle("sel",x===b)); AudioSys.unlock(); AudioSys.play("ding",0.45); AudioSys.themeSound("color"); if (G.players.length) renderAll(); };
+      avatarPick.appendChild(b);
+    });
+  }
   $("dirRing").innerHTML = DIR_SVG;
   /* menu fan + opponents intro */
   const fan = $("menuFan");
@@ -2083,7 +2330,7 @@ function initUI() {
   $("startBtn").onclick = () => {
     AudioSys.unlock();
     G.paused = false;
-    AudioSys.play("shuffle2", 0.8);
+    savePlayerProfile(); AudioSys.play("shuffle2", 0.8); AudioSys.themeSound("start");
     startMatch();
   };
   $("drawPile").addEventListener("click", humanDraw);
@@ -2111,16 +2358,16 @@ function initUI() {
     AudioSys.voiceOn = true;
     $("voiceToggle").checked = true;
     syncAudioBtns();
-    AudioSys.say(G.players[0].voice, { priority: true, force: true, rate: G.players[0].voiceRate });
+    AudioSys.sayUno(G.players[0]);
     banner("UNO!");
     const me = G.players[0];
     if (!G.started || G.roundOver) {
-      setMsg("<b>UNO!</b> A játékban akkor mondd be, amikor már csak egy lapod marad.");
+      setMsg("<b>UNO!</b> A játékban két lapnál mondd be, mielőtt leteszed az egyiket.");
       return;
     }
-    if (me.hand.length === 1 && G.unoUncalledHuman) {
-      G.unoUncalledHuman = false; me.saidUno = true;
-      unoCelebrate(0, { speak: false }); updateUnoBtn();
+    if (me.hand.length === 1 && !me.saidUno) {
+      setMsg("<b>Most már késő:</b> az UNO-t két lapnál, a lap letétele előtt kell bemondani. A büntetést már megkaptad.");
+      updateUnoBtn();
     } else if (me.hand.length === 2) {
       G.unoArmed = true;
       setMsg("<b>UNO-t mondtál előre!</b> Most nyugodtan letehetsz egy lapot, egy marad nálad.");
@@ -2130,12 +2377,13 @@ function initUI() {
       setMsg("<b>UNO! Egy lapod maradt!</b> Már bemondtad, hajrá!");
     } else {
       AudioSys.play("error", 0.4);
-      setMsg("Még <b>" + me.hand.length + " lapod</b> van — az „UNO!”-t akkor kell bemondani, amikor egy marad.");
+      setMsg("Még <b>" + me.hand.length + " lapod</b> van — az „UNO!”-t két lapnál kell bemondani, a lap letétele előtt.");
       $("unoBtn").animate([{ transform: "rotate(-8deg) translateX(0)" },
         { transform: "rotate(-8deg) translateX(-6px)" }, { transform: "rotate(-8deg) translateX(6px)" },
         { transform: "rotate(-8deg) translateX(0)" }], { duration: 320 });
     }
   };
+  $("catchBtn").style.display = "none";
   $("catchBtn").onclick = () => {
     if (G.catchable == null) return;
     const idx = G.catchable;
